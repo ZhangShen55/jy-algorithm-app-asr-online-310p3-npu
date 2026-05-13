@@ -1,0 +1,87 @@
+[app]
+name = "Seacraft ASR Online Service"
+version = "1.0.0"
+env = "prod"
+
+[server]
+host = "0.0.0.0"
+port = 8082
+reload = false
+workers = 1
+
+[logging]
+level = "INFO"
+log_dir = "./logs"
+file_name = "app.log"
+max_bytes = 10485760
+backup_count = 10
+
+[asr]
+# 推理后端：sherpa_onnx | mock
+backend = "sherpa_onnx"
+
+# 单次 WebSocket 输入分块大小（必须与客户端约定一致）
+client_chunk_samples = 7680   # 每个 chunk 7680 samples = 0.48s @ 16kHz
+# 二进制帧编码：float32（每包 30720 字节）| int16_le 小端 PCM（每包 15360 字节）
+# 上游若发 16bit PCM 而非 float，改为 int16_le
+client_pcm_encoding = "float32"
+sample_rate = 16000
+
+# 最大并发活跃连接数（超过则拒绝新连接）
+max_concurrent_connections = 16
+
+# 单卡上同时进行推理（decode_stream）的并发上限
+max_concurrent_inferences = 4
+
+# 等待 NPU 释放的最长排队时长（秒）
+inference_queue_timeout = 30.0
+
+[asr.device]
+# Ascend NPU 设备 ID，仅 sherpa_onnx 后端生效
+ascend_device_id = 0
+
+[asr.paraformer]
+# Paraformer-zh 离线 OM 模型，3 个分片
+encoder = "./model/paraformer/encoder.om"
+predictor = "./model/paraformer/predictor.om"
+decoder = "./model/paraformer/decoder.om"
+tokens = "./model/paraformer/tokens.txt"
+provider = "ascend"
+num_threads = 2
+decoding_method = "greedy_search"
+debug = false
+
+[asr.punctuation]
+# CT-Transformer 中英文标点恢复（CPU，几毫秒）
+enabled = true
+ct_transformer = "./model/punc/model.int8.onnx"
+num_threads = 2
+debug = false
+
+[asr.vad]
+# Silero VAD 模型 (CPU)。仅用作"长停顿端点"兜底信号，主路靠标点/字数判句。
+model = "./model/silero_vad.onnx"
+threshold = 0.45
+min_silence_duration = 0.5
+min_speech_duration = 0.25
+# 单 VAD 实例的内部音频缓冲长度（秒）
+buffer_size_in_seconds = 60
+# 单段语音允许的最长时长（秒），超过强制切分
+max_speech_duration = 20.0
+
+[asr.sentence]
+# 句末"重标点"集合：识别结果末尾是这些字符时，认为这是一个真句子的结束。
+# 不包含逗号/顿号（CT-Transformer 对短语也会加，逗号不能作为 finished 信号）。
+end_punctuations = "。？！.?!"
+# 累计字数达到该阈值，即使没标点也强制 finished（兜底防长句）
+max_sentence_chars = 15
+# 标点触发 finished 的最小字数：低于该字数即便末尾是句号也不 finished，
+# 用来抑制 CT-Transformer 对"今天"这类短词强行补句号导致的误切句
+min_finish_chars = 5
+# 静音/低能量阈值，chunk 平均绝对值小于此值视为静音，跳过推理以省 NPU
+silence_rms_threshold = 0.005
+# 当前句子允许累计的最大音频时长（秒），超出强制切句
+max_sentence_audio_seconds = 18.0
+# 连续静音 chunk 数 >= 此值时强制 finished=true（句间长静音兜底）
+# 默认 5 chunk × 0.48s = 2.4s 持续静音 → 切一刀（无论 buffer 是空还是有累积内容）
+silence_finish_chunks = 5

@@ -1,0 +1,47 @@
+# 仅用于打通链路的临时配置（backend=mock 不依赖 NPU/模型）。
+[app]
+name = "Seacraft ASR Online Service (mock)"
+version = "1.0.0-mock"
+env = "dev"
+
+[server]
+host = "127.0.0.1"
+port = 8181
+reload = false
+workers = 1
+
+[logging]
+level = "INFO"
+log_dir = "./logs"
+file_name = "app_mock.log"
+max_bytes = 10485760
+backup_count = 3
+
+[asr]
+backend = "mock"
+client_chunk_samples = 7680
+sample_rate = 16000
+max_concurrent_connections = 16
+max_concurrent_inferences = 4
+inference_queue_timeout = 30.0
+
+[asr.device]
+ascend_device_id = 0
+
+[asr.paraformer]
+encoder = "./model/paraformer/encoder.om"
+predictor = "./model/paraformer/predictor.om"
+decoder = "./model/paraformer/decoder.om"
+tokens = "./model/paraformer/tokens.txt"
+provider = "ascend"
+num_threads = 2
+decoding_method = "greedy_search"
+debug = false
+
+[asr.vad]
+model = "./model/silero_vad.onnx"
+threshold = 0.45
+min_silence_duration = 0.25
+min_speech_duration = 0.25
+buffer_size_in_seconds = 60
+max_speech_duration = 20.0

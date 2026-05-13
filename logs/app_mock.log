@@ -1,0 +1,20 @@
+2026-05-12 17:40:25,574 | INFO | app.core.logging | Logger initialized. file=/root/workspaces/zhangs/jy-algorithm-app-asr-online-npu/logs/app_mock.log
+2026-05-12 17:40:25,578 | INFO | uvicorn.error | Started server process [1003329]
+2026-05-12 17:40:25,578 | INFO | uvicorn.error | Waiting for application startup.
+2026-05-12 17:40:25,580 | WARNING | app.services.backend.mock_backend | MockBackend started. This is a stub - real ASR is NOT performed.
+2026-05-12 17:40:25,580 | INFO | app.services.asr_service | ASRService started. backend=mock max_connections=16 max_inferences=4
+2026-05-12 17:40:25,580 | INFO | uvicorn.error | Application startup complete.
+2026-05-12 17:40:25,583 | INFO | uvicorn.error | Uvicorn running on http://127.0.0.1:8181 (Press CTRL+C to quit)
+2026-05-12 17:40:37,218 | INFO | app.request | request.done id=761cb5cabacb4339841b785b88dbb26d GET /healthz status=200 elapsed_ms=0.53
+2026-05-12 17:40:37,218 | INFO | uvicorn.access | 127.0.0.1:41976 - "GET /healthz HTTP/1.1" 200
+2026-05-12 17:40:37,227 | INFO | app.request | request.done id=0e5e89ecb9114135b273c537c5ad89e1 GET /status status=200 elapsed_ms=1.12
+2026-05-12 17:40:37,227 | INFO | uvicorn.access | 127.0.0.1:41978 - "GET /status HTTP/1.1" 200
+2026-05-12 17:40:48,410 | INFO | uvicorn.error | ('127.0.0.1', 38340) - "WebSocket /v1.0.0/seacraft_asr_online" [accepted]
+2026-05-12 17:40:48,411 | INFO | app.api.routes.asr_online | WS connection accepted. session=c7badbcbf047 expected_samples=9600
+2026-05-12 17:40:48,411 | INFO | uvicorn.error | connection open
+2026-05-12 17:40:48,412 | INFO | app.services.asr_service | session=c7badbcbf047 started active=1
+2026-05-12 17:40:48,467 | INFO | app.services.streaming_session | session=c7badbcbf047 seg=#1 [0.00-3.00s] text=[mock #1 0.00-3.00s]
+2026-05-12 17:40:48,520 | INFO | app.services.streaming_session | session=c7badbcbf047 seg=#2 [3.00-4.80s] text=[mock #2 3.00-4.80s]
+2026-05-12 17:40:48,521 | INFO | app.services.streaming_session | session=c7badbcbf047 closed. chunks=8 segments=2
+2026-05-12 17:40:48,521 | INFO | app.services.asr_service | session=c7badbcbf047 ended active=0
+2026-05-12 17:40:48,522 | INFO | uvicorn.error | connection closed
